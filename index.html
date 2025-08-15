@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi Access Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #667eea);
+            background-size: 200% 100%;
+            animation: gradientShift 3s ease-in-out infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .wifi-icon {
+            font-size: 64px;
+            color: #667eea;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="text"], input[type="password"], select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .device-select {
+            position: relative;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .login-btn:hover::before {
+            left: 100%;
+        }
+
+        .network-info {
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
+            border-left: 4px solid #667eea;
+        }
+
+        .network-info h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            color: #555;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4caf50;
+            animation: blink 2s infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .footer {
+            margin-top: 30px;
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        .quick-connect {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 10px;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .quick-connect h4 {
+            color: #4caf50;
+            margin-bottom: 10px;
+        }
+
+        .device-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .device-option {
+            padding: 10px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .device-option:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .device-option.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .wifi-icon {
+                font-size: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="wifi-icon">📶</div>
+        <h1>WiFi Access Portal</h1>
+        <p class="subtitle">Connect your device to the internet</p>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username or Access Code</label>
+                <input type="text" id="username" name="username" placeholder="Enter your credentials" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password (if required)</label>
+                <input type="password" id="password" name="password" placeholder="Leave blank for open access">
+            </div>
+
+            <div class="quick-connect">
+                <h4>Select Your Device</h4>
+                <div class="device-grid">
+                    <div class="device-option" data-device="laptop">
+                        💻<br>Laptop
+                    </div>
+                    <div class="device-option" data-device="phone">
+                        📱<br>Phone
+                    </div>
+                    <div class="device-option" data-device="tablet">
+                        📲<br>Tablet
+                    </div>
+                    <div class="device-option" data-device="other">
+                        🖥️<br>Other
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="login-btn">
+                Connect to WiFi
+            </button>
+        </form>
+
+        <div class="network-info">
+            <h3><span class="status-indicator"></span>Network Information</h3>
+            <div class="info-item">
+                <span>Network Name:</span>
+                <span id="networkName">WiFi_Access_Point</span>
+            </div>
+            <div class="info-item">
+                <span>Signal Strength:</span>
+                <span>Strong (95%)</span>
+            </div>
+            <div class="info-item">
+                <span>Security:</span>
+                <span>WPA2/WPA3</span>
+            </div>
+            <div class="info-item">
+                <span>Connection Type:</span>
+                <span>802.11ac</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Compatible with Chrome, Firefox, Safari, and Edge</p>
+            <p>Need help? Contact network administrator</p>
+        </div>
+    </div>
+
+    <script>
+        // Device selection functionality
+        const deviceOptions = document.querySelectorAll('.device-option');
+        let selectedDevice = '';
+
+        deviceOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove selected class from all options
+                deviceOptions.forEach(opt => opt.classList.remove('selected'));
+                
+                // Add selected class to clicked option
+                this.classList.add('selected');
+                selectedDevice = this.dataset.device;
+            });
+        });
+
+        // Form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const button = document.querySelector('.login-btn');
+            
+            if (!username.trim()) {
+                alert('Please enter a username or access code');
+                return;
+            }
+
+            // Simulate connection process
+            button.innerHTML = 'Connecting...';
+            button.style.background = 'linear-gradient(135deg, #4caf50 0%, #45a049 100%)';
+            
+            setTimeout(() => {
+                // Simulate successful connection
+                button.innerHTML = '✓ Connected Successfully!';
+                
+                // Update network info to show connected status
+                const statusIndicator = document.querySelector('.status-indicator');
+                statusIndicator.style.background = '#4caf50';
+                statusIndicator.style.animation = 'none';
+                
+                // Show connection details
+                setTimeout(() => {
+                    const connectionInfo = `
+                        <div style="background: rgba(76, 175, 80, 0.1); padding: 15px; border-radius: 10px; margin-top: 15px;">
+                            <h4 style="color: #4caf50; margin-bottom: 10px;">✓ Connection Successful</h4>
+                            <p><strong>Device:</strong> ${selectedDevice || 'Unknown'}</p>
+                            <p><strong>IP Address:</strong> 192.168.1.${Math.floor(Math.random() * 200) + 10}</p>
+                            <p><strong>Connection Speed:</strong> ${Math.floor(Math.random() * 50) + 50} Mbps</p>
+                            <p><strong>Data Usage:</strong> Unlimited</p>
+                            <p style="margin-top: 10px; font-size: 0.9em; color: #666;">You can now browse the internet freely!</p>
+                        </div>
+                    `;
+                    
+                    document.querySelector('.network-info').insertAdjacentHTML('afterend', connectionInfo);
+                }, 1000);
+            }, 2000);
+        });
+
+        // Auto-detect network name (simulated)
+        window.addEventListener('load', function() {
+            const networkNames = ['WiFi_Guest', 'PublicWiFi', 'InternetAccess', 'FreeWiFi', 'HotSpot_01'];
+            const randomName = networkNames[Math.floor(Math.random() * networkNames.length)];
+            document.getElementById('networkName').textContent = randomName;
+        });
+
+        // Add some interactivity for better UX
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateX(5px)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateX(0)';
+            });
+        });
+    </script>
+</body>
+</html>
